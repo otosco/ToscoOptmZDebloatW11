@@ -163,9 +163,11 @@ public sealed class ProfileService
         if (File.Exists(arquivoOuChave))
         {
             PerfilDefinicao? p;
+            if (new FileInfo(arquivoOuChave).Length > 1_000_000) throw new InvalidDataException(Loc.T("Perfil JSON inválido: {0}", Loc.T("vazio ou grande demais")));
             try { p = JsonSerializer.Deserialize<PerfilDefinicao>(File.ReadAllText(arquivoOuChave), Json); }
             catch (JsonException ex) { throw new InvalidDataException(Loc.T("Perfil JSON inválido: {0}", ex.Message)); }
             if (p is null) throw new InvalidDataException(Loc.T("Perfil vazio: {0}", arquivoOuChave));
+            p = Normalizar(p);
             if (string.IsNullOrWhiteSpace(p.Nome)) p.Nome = Path.GetFileNameWithoutExtension(arquivoOuChave);
             if (p.Aplicar.Count == 0 && p.Reverter.Count == 0 && !p.ReverterTudo)
                 throw new InvalidDataException(Loc.T("O perfil não define 'aplicar', 'reverter' nem 'reverter_tudo'."));
@@ -176,6 +178,31 @@ public sealed class ProfileService
     }
 
     public static string Serializar(PerfilDefinicao p) => JsonSerializer.Serialize(p, Json);
+
+    private const int LimiteIds = 2000;
+    private const int LimiteTexto = 200;
+
+    /// <summary>
+    /// Endurece um perfil vindo de arquivo (potencialmente hostil/mal formado): listas nulas viram vazias, ids nulos/vazios/gigantes
+    /// são descartados, a quantidade de ids é limitada e textos livres perdem caracteres de controle e são truncados.
+    /// </summary>
+    internal static PerfilDefinicao Normalizar(PerfilDefinicao p)
+    {
+        static List<string> Ids(List<string>? l) => (l ?? new())
+            .Where(i => !string.IsNullOrWhiteSpace(i) && i.Length <= 128).Select(i => i.Trim()).Take(LimiteIds).ToList();
+        static string Texto(string? s)
+        {
+            var limpo = new string((s ?? "").Where(c => !char.IsControl(c)).ToArray()).Trim();
+            return limpo.Length > LimiteTexto ? limpo[..LimiteTexto] : limpo;
+        }
+        p.Aplicar = Ids(p.Aplicar);
+        p.Reverter = Ids(p.Reverter);
+        p.Nome = Texto(p.Nome);
+        p.Descricao = Texto(p.Descricao);
+        p.Chave = Texto(p.Chave);
+        p.ToscoVersao = p.ToscoVersao is null ? null : Texto(p.ToscoVersao);
+        return p;
+    }
 
     /// <summary>Gera o JSON de um perfil com os ajustes escolhidos (só ids existentes; sempre com Modo Seguro Anti-Cheat ligado).</summary>
     public string Exportar(IEnumerable<string> ids, string? nome, string? versao)
@@ -195,13 +222,15 @@ public sealed class ProfileService
     /// <summary>Lê um perfil exportado (arquivo JSON) e separa o que vale neste PC. Não aplica nada.</summary>
     public PerfilImportado Importar(string json)
     {
-        if (string.IsNullOrWhiteSpace(json) || json.Length > 1_000_000) throw new InvalidDataException(Loc.T("Perfil JSON inválido: {0}", "vazio ou grande demais"));
+        if (string.IsNullOrWhiteSpace(json) || json.Length > 1_000_000) throw new InvalidDataException(Loc.T("Perfil JSON inválido: {0}", Loc.T("vazio ou grande demais")));
         PerfilDefinicao? p;
         try { p = JsonSerializer.Deserialize<PerfilDefinicao>(json, Json); }
         catch (JsonException ex) { throw new InvalidDataException(Loc.T("Perfil JSON inválido: {0}", ex.Message)); }
-        if (p is null || (p.Aplicar.Count == 0 && p.Reverter.Count == 0))
+        if (p is null) throw new InvalidDataException(Loc.T("Perfil JSON inválido: {0}", Loc.T("vazio ou grande demais")));
+        p = Normalizar(p);
+        if (p.Aplicar.Count == 0 && p.Reverter.Count == 0)
             throw new InvalidDataException(Loc.T("O perfil não define 'aplicar', 'reverter' nem 'reverter_tudo'."));
-        var r = new PerfilImportado { Nome = p.Nome ?? "", Descricao = p.Descricao ?? "" };
+        var r = new PerfilImportado { Nome = p.Nome, Descricao = p.Descricao };
         foreach (var id in p.Aplicar.Distinct(StringComparer.OrdinalIgnoreCase))
         {
             var t = _svc.Buscar(id);

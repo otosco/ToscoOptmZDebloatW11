@@ -59,6 +59,11 @@ A maioria dos "otimizadores" vende quantidade: centenas de ajustes, sem dizer qu
 - **Exportar relatório**: HTML autocontido e/ou Markdown (nos 3 idiomas), sem usuário, nome da máquina, serial ou caminhos pessoais.
 - Linha de comando: `ToscoOptmZDebloatW11.exe --diagnose` e `ToscoOptmZDebloatW11.exe --measure [--label antes|depois] [--no-save]`.
 
+## Novidades da v1.4.2
+
+- **Diagnóstico e endurecimento** (relatório em `docs/DIAGNOSTICO_v1.4.2.md`): executáveis do Windows (`bcdedit`, `powercfg`, `schtasks`, `powershell`) resolvidos sempre em `System32`; timeout real nos comandos; perfis importados validados (listas nulas, ids inválidos, nomes truncados); relatórios só gravados na pasta escolhida no diálogo; CSP mais restrita; backup e registro de apps corrompidos preservados.
+- Mais testes para reversão, perfil inválido, backup corrompido e execução de processos.
+
 ## Novidades da v1.4.1
 
 - **Novo ícone e identidade**: medidor com visto (medido e comprovado), em ciano e verde-limão, legível de 16 a 256 px. A interface acompanha a nova paleta.
@@ -96,12 +101,12 @@ Em inglês: [dashboard](docs/screenshots/dashboard.en.png), [card de ajuste](doc
 
 ## Instalação
 
-1. Abra a aba [**Releases**](https://github.com/otosco/ToscoOptmZDebloatW11/releases/latest) e baixe `ToscoOptmZDebloatW11.exe` (versão v1.4.1).
+1. Abra a aba [**Releases**](https://github.com/otosco/ToscoOptmZDebloatW11/releases/latest) e baixe `ToscoOptmZDebloatW11.exe` (versão v1.4.2).
 2. Confira o hash (opcional, recomendado):
    ```
    certutil -hashfile ToscoOptmZDebloatW11.exe SHA256
    ```
-   SHA256 da v1.4.1: `404e17c7b629f78506fde368b7f7fb821b3fc55b67ba2ed45c52ff5ff7ee159c`
+   SHA256 da v1.4.2: `57bb9bb0f81a6241ea59e4e4b104e677de4430fb8384256f34c5bc79fb3d6a8d`
 3. Clique com o botão direito em `ToscoOptmZDebloatW11.exe` e escolha **Executar como administrador**. O manifesto já pede privilégios de administrador.
 4. O Windows pode mostrar o aviso do **SmartScreen** ("O Windows protegeu o computador"): o executável **não é assinado digitalmente** (certificado de assinatura é pago) e é um arquivo novo, sem reputação. Se você confia na origem e conferiu o hash, use "Mais informações" e "Executar assim mesmo". Se preferir não confiar, compile você mesmo (abaixo).
 

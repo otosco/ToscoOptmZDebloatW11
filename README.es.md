@@ -59,6 +59,11 @@ La mayoría de los "optimizadores" vende cantidad: cientos de ajustes, sin decir
 - **Exportar informe**: HTML autocontenido y/o Markdown (en 3 idiomas), sin usuario, nombre del equipo, serial ni rutas personales.
 - Línea de comandos: `ToscoOptmZDebloatW11.exe --diagnose` y `ToscoOptmZDebloatW11.exe --measure [--label antes|despues] [--no-save]`.
 
+## Novedades de la v1.4.2
+
+- **Diagnóstico y endurecimiento** (informe en `docs/DIAGNOSTICO_v1.4.2.md`, en portugués): las herramientas de Windows (`bcdedit`, `powercfg`, `schtasks`, `powershell`) se resuelven siempre desde `System32`; tiempos de espera reales en los comandos; los perfiles importados se validan (listas nulas, ids inválidos, nombres truncados); los informes solo se guardan en la carpeta elegida en el diálogo; CSP más estricta; se conservan los archivos de copia de seguridad y de registro de apps dañados.
+- Más pruebas de reversión, perfiles inválidos, copias dañadas y ejecución de procesos.
+
 ## Novedades de la v1.4.1
 
 - **Nuevo icono e identidad**: un medidor con visto (medido y comprobado), en cian y verde lima, legible de 16 a 256 px. La interfaz sigue la nueva paleta.
@@ -93,12 +98,12 @@ La mayoría de los "optimizadores" vende cantidad: cientos de ajustes, sin decir
 
 ## Instalación
 
-1. Abre la pestaña [**Releases**](https://github.com/otosco/ToscoOptmZDebloatW11/releases/latest) y descarga `ToscoOptmZDebloatW11.exe` (versión v1.4.1).
+1. Abre la pestaña [**Releases**](https://github.com/otosco/ToscoOptmZDebloatW11/releases/latest) y descarga `ToscoOptmZDebloatW11.exe` (versión v1.4.2).
 2. Comprueba el hash (opcional, recomendado):
    ```
    certutil -hashfile ToscoOptmZDebloatW11.exe SHA256
    ```
-   SHA256 de v1.4.1: `404e17c7b629f78506fde368b7f7fb821b3fc55b67ba2ed45c52ff5ff7ee159c`
+   SHA256 de v1.4.2: `57bb9bb0f81a6241ea59e4e4b104e677de4430fb8384256f34c5bc79fb3d6a8d`
 3. Haz clic derecho en `ToscoOptmZDebloatW11.exe` y elige **Ejecutar como administrador**. El manifiesto ya solicita privilegios de administrador.
 4. Windows puede mostrar el aviso de **SmartScreen** ("Windows protegió su PC"): el ejecutable **no está firmado digitalmente** (un certificado de firma es de pago) y es un archivo nuevo, sin reputación. Si confías en el origen y comprobaste el hash, usa "Más información" y "Ejecutar de todas formas". Si prefieres no hacerlo, compílalo tú mismo (abajo).
 

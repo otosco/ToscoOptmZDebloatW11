@@ -125,17 +125,26 @@ public sealed class MainForm : Form
             _ => "application/octet-stream"
         };
         e.Response = env.CreateWebResourceResponse(new MemoryStream(bytes), 200, "OK",
-            $"Content-Type: {mime}\r\nCache-Control: no-store\r\nContent-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'");
+            $"Content-Type: {mime}\r\nCache-Control: no-store\r\nContent-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; " +
+            "object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
     }
 
     private void OnWebMessage(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
     {
+        // Só aceita mensagens da própria SPA embutida (nunca de outra origem/iframe).
+        if (!e.Source.StartsWith(Host, StringComparison.OrdinalIgnoreCase)) return;
         var json = e.WebMessageAsJson;
         // Fora da thread de UI para a interface não congelar durante operações lentas (WMI, bcdedit, powercfg).
         Task.Run(() =>
         {
             var resposta = _bridge.Handle(UnwrapString(json));
-            BeginInvoke(() => _web.CoreWebView2.PostWebMessageAsString(resposta));
+            try
+            {
+                if (IsDisposed || Disposing || !IsHandleCreated) return; // janela já fechada
+                BeginInvoke(() => { if (!IsDisposed && _web.CoreWebView2 != null) _web.CoreWebView2.PostWebMessageAsString(resposta); });
+            }
+            catch (ObjectDisposedException) { /* fechando */ }
+            catch (InvalidOperationException) { /* sem handle: fechando */ }
         });
     }
 

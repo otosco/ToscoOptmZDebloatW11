@@ -25,6 +25,8 @@ public sealed class Bridge
     private bool _modoSeguro = true; // padrão: Modo Seguro Anti-Cheat ligado
     private int _medindo;
     private readonly HashSet<string> _gerados = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Pastas que o usuário escolheu no diálogo do host: o relatório só é gravado nelas (ou na pasta padrão), nunca num caminho enviado pela SPA.</summary>
+    private readonly HashSet<string> _pastasEscolhidas = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Seletor de pasta fornecido pela janela (precisa rodar na thread de UI).</summary>
     public Func<string?>? EscolherPasta { get; set; }
@@ -262,10 +264,23 @@ public sealed class Bridge
             case "medicoesListar": return Service.MedicoesListar();
             case "medicaoRemover": return new { ok = Service.MedicaoRemover(Str("id")) };
             case "medicoesComparar": return new { comparacao = Service.MedicoesComparar(Str("antes"), Str("depois")) };
-            case "escolherPasta": return new { pasta = EscolherPasta?.Invoke() };
+            case "escolherPasta":
+            {
+                var escolhida = EscolherPasta?.Invoke();
+                if (!string.IsNullOrWhiteSpace(escolhida)) lock (_pastasEscolhidas) _pastasEscolhidas.Add(Path.GetFullPath(escolhida));
+                return new { pasta = escolhida };
+            }
             case "exportarRelatorio":
             {
-                var r = Service.ExportarRelatorio(Str("formato") is { Length: > 0 } f ? f : "ambos", Str("pasta"), Str("antes"), Str("depois"), _modoSeguro, VersaoApp);
+                var pastaPedida = Str("pasta");
+                if (!string.IsNullOrWhiteSpace(pastaPedida))
+                {
+                    bool permitida;
+                    try { var cheia = Path.GetFullPath(pastaPedida.Trim()); lock (_pastasEscolhidas) permitida = _pastasEscolhidas.Contains(cheia); }
+                    catch { permitida = false; }
+                    if (!permitida) throw new InvalidOperationException(Loc.T("Escolha uma pasta com caminho completo."));
+                }
+                var r = Service.ExportarRelatorio(Str("formato") is { Length: > 0 } f ? f : "ambos", pastaPedida, Str("antes"), Str("depois"), _modoSeguro, VersaoApp);
                 lock (_gerados) foreach (var a in r.Arquivos) _gerados.Add(a);
                 return r;
             }

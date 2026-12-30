@@ -59,6 +59,11 @@ Most "optimizers" sell quantity: hundreds of tweaks, without telling you which o
 - **Export report**: self-contained HTML and/or Markdown (in 3 languages), without user name, machine name, serial or personal paths.
 - Command line: `ToscoOptmZDebloatW11.exe --diagnose` and `ToscoOptmZDebloatW11.exe --measure [--label before|after] [--no-save]`.
 
+## What is new in v1.4.2
+
+- **Diagnosis and hardening** (report in `docs/DIAGNOSTICO_v1.4.2.md`, in Portuguese): Windows tools (`bcdedit`, `powercfg`, `schtasks`, `powershell`) are always resolved from `System32`; real command timeouts; imported profiles are validated (null lists, invalid ids, truncated names); reports are only written to the folder picked in the dialog; stricter CSP; corrupted backup and app registry files are preserved.
+- More tests for revert, invalid profiles, corrupted backups and process execution.
+
 ## What is new in v1.4.1
 
 - **New icon and identity**: a gauge with a check mark (measured and proven), in cyan and lime, legible from 16 to 256 px. The interface follows the new palette.
@@ -95,12 +100,12 @@ Some screenshots are in Portuguese (the default language); see also the [Portugu
 
 ## Installation
 
-1. Open the [**Releases**](https://github.com/otosco/ToscoOptmZDebloatW11/releases/latest) tab and download `ToscoOptmZDebloatW11.exe` (version v1.4.1).
+1. Open the [**Releases**](https://github.com/otosco/ToscoOptmZDebloatW11/releases/latest) tab and download `ToscoOptmZDebloatW11.exe` (version v1.4.2).
 2. Check the hash (optional, recommended):
    ```
    certutil -hashfile ToscoOptmZDebloatW11.exe SHA256
    ```
-   SHA256 of v1.4.1: `404e17c7b629f78506fde368b7f7fb821b3fc55b67ba2ed45c52ff5ff7ee159c`
+   SHA256 of v1.4.2: `57bb9bb0f81a6241ea59e4e4b104e677de4430fb8384256f34c5bc79fb3d6a8d`
 3. Right-click `ToscoOptmZDebloatW11.exe` and choose **Run as administrator**. The manifest already requests administrator privileges.
 4. Windows may show a **SmartScreen** warning ("Windows protected your PC"): the executable is **not code-signed** (a signing certificate costs money) and it is a new file without reputation. If you trust the source and checked the hash, use "More info" and "Run anyway". If you would rather not, build it yourself (below).
 

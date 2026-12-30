@@ -221,7 +221,12 @@ public sealed class AppsService
                 if (!File.Exists(_registroPath)) return new();
                 return JsonSerializer.Deserialize<List<RegistroApp>>(File.ReadAllText(_registroPath)) ?? new();
             }
-            catch { return new(); }
+            catch
+            {
+                // Registro ilegível: preserva uma cópia antes que a próxima gravação o substitua (nunca perder o histórico em silêncio).
+                try { File.Copy(_registroPath, _registroPath + ".corrompido", true); } catch { /* melhor esforço */ }
+                return new();
+            }
         }
     }
 

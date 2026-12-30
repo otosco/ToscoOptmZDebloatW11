@@ -56,7 +56,7 @@ public sealed class BackupStore
                 var text = File.ReadAllText(FilePath);
                 var file = JsonSerializer.Deserialize<BackupFile>(text, Json);
                 _data = file ?? new BackupFile();
-                _data.Entradas = new Dictionary<string, BackupEntry>(_data.Entradas, StringComparer.OrdinalIgnoreCase);
+                _data.Entradas = new Dictionary<string, BackupEntry>(_data.Entradas ?? new(), StringComparer.OrdinalIgnoreCase);
             }
             catch (JsonException ex)
             {
